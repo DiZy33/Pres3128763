@@ -470,6 +470,7 @@ function App() {
       </main>
       {active === "pouch" ? (
         <Finale
+          soundEnabled={s.sound}
           step={s.step}
           origin={source.current}
           close={back}

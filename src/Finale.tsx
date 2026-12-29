@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { reduced } from "./motion";
 import "./finale.css";
+import { prepareDance, playDance } from "./audio";
 
 const art = import.meta.env.BASE_URL + "art/";
 export const pouch = art + "pouch.svg";
@@ -13,12 +14,14 @@ const questions = [
 ];
 
 export function Finale({
+  soundEnabled,
   step,
   origin,
   close,
   advance,
   complete,
 }: {
+  soundEnabled: boolean;
   step: number;
   origin: DOMRect | null;
   close: () => void;
@@ -29,6 +32,13 @@ export function Finale({
   const [play, setPlay] = useState(0);
   const final = step === 4;
   const [ready, setReady] = useState(-1);
+  const animated = !reduced.matches || play > 0;
+  useLayoutEffect(() => {
+    if (soundEnabled && animated) prepareDance();
+  }, [soundEnabled, animated, play, step]);
+  useLayoutEffect(() => {
+    if (soundEnabled && animated && final && ready === play) return playDance();
+  }, [soundEnabled, animated, final, ready, play]);
   useLayoutEffect(() => {
     const el = bag.current!;
     if (reduced.matches) return;
@@ -93,12 +103,7 @@ export function Finale({
             <img
               className="dancer"
               onLoad={() => setReady(play)}
-              src={
-                art +
-                (reduced.matches && !play
-                  ? "peek.webp"
-                  : "dance.webp?take=" + play)
-              }
+              src={art + (!animated ? "peek.webp" : "dance.webp?take=" + play)}
               alt="Хомяк посылает воздушный поцелуй"
             />
             {Array.from({ length: 16 }, (_, i) => (

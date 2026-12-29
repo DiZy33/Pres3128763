@@ -1,6 +1,7 @@
 let context: AudioContext | undefined;
 let sources: AudioBufferSourceNode[] = [];
 export function hush() {
+  stopDance();
   sources.forEach((s) => s.stop());
   sources = [];
 }
@@ -40,4 +41,52 @@ export function rustle(kind = "paper") {
   } catch {
     /* Silent playback */
   }
+}
+
+let clip: Promise<AudioBuffer | null> | undefined;
+let dance: AudioBufferSourceNode | undefined;
+let generation = 0;
+function stopDance() {
+  generation++;
+  dance?.stop();
+  dance = undefined;
+}
+export function prepareDance() {
+  try {
+    const ac = (context ??= new AudioContext());
+    void ac.resume().catch(() => {});
+    clip ??= fetch(import.meta.env.BASE_URL + "art/dance.wav")
+      .then((response) => response.arrayBuffer())
+      .then((data) => ac.decodeAudioData(data))
+      .catch(() => {
+        clip = undefined;
+        return null;
+      });
+  } catch {
+    /* The animation also works without audio support. */
+  }
+}
+export function playDance() {
+  stopDance();
+  const take = generation;
+  const start = performance.now();
+  const ac = context;
+  if (ac && clip)
+    void clip.then((buffer) => {
+      if (
+        !buffer ||
+        take !== generation ||
+        document.hidden ||
+        ac.state !== "running"
+      )
+        return;
+      const offset = (performance.now() - start) / 1000;
+      if (offset >= buffer.duration) return;
+      const node = ac.createBufferSource();
+      node.buffer = buffer;
+      node.connect(ac.destination);
+      dance = node;
+      node.start(0, offset);
+    });
+  return stopDance;
 }
