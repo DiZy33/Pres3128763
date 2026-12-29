@@ -11,6 +11,7 @@ import "@fontsource/great-vibes/400.css";
 import "@fontsource/lora/400.css";
 import "@fontsource/marck-script/400.css";
 import "./style.css";
+import { Finale, pouch } from "./Finale";
 gsap.registerPlugin(useGSAP);
 const gifts = ["letter", "bouquet", "box"] as const;
 const labels = ["Письмо", "Букет", "Коробка воспоминаний"];
@@ -55,11 +56,7 @@ function App() {
   const source = useRef<DOMRect | null>(null);
   const scene = s.scene;
   const active = s.active;
-  const done = [
-    s.letterSeen,
-    s.readNotes.length === 6,
-    s.placed.length === items.length,
-  ];
+  const done = [s.letterSeen, s.readNotes.length === 6, s.finished];
   function record(p: Partial<State>) {
     live.current = { ...live.current, ...p };
     save(live.current);
@@ -95,7 +92,10 @@ function App() {
     if (live.current.active) return;
     source.current = el.getBoundingClientRect();
     sound(scene === "bouquet" && !s.readNotes.includes(id) ? "note" : "paper");
-    change({ active: id });
+    change({
+      active: id,
+      step: id === "pouch" && live.current.finished ? 4 : 0,
+    });
   }
   function back() {
     if (live.current.active) {
@@ -142,7 +142,8 @@ function App() {
     () => {
       const old = prev.current;
       if (!old) {
-        if (active) document.querySelector<HTMLElement>(".dismiss")?.focus();
+        if (active)
+          document.querySelector<HTMLElement>(".viewer button")?.focus();
         return;
       }
       if (opening) {
@@ -159,7 +160,12 @@ function App() {
           ?.focus({ preventScroll: true });
       if (active) {
         focus(".viewer button");
-        if (active !== "labubu" && !reduced.matches && source.current) {
+        if (
+          active !== "pouch" &&
+          active !== "labubu" &&
+          !reduced.matches &&
+          source.current
+        ) {
           fly(document.querySelector(".moving")!, source.current);
           if (scene === "bouquet" && !old.readNotes.includes(active)) {
             gsap.from(".wish i", {
@@ -185,7 +191,11 @@ function App() {
         if (target) {
           target.scrollIntoView({ block: "nearest" });
           target.focus({ preventScroll: true });
-          if (old.active !== "labubu" && !reduced.matches) {
+          if (
+            old.active !== "pouch" &&
+            old.active !== "labubu" &&
+            !reduced.matches
+          ) {
             const clone = document.querySelector<HTMLElement>(".landing")!;
             gsap.set(clone, { visibility: "visible" });
             const t = fly(
@@ -417,16 +427,31 @@ function App() {
               <div className="lid">
                 <Art name="gift" />
               </div>
-              <div className="floor">{!remaining.length && <span>♡</span>}</div>
-              <div className="fan">
-                {items.map((id) =>
-                  s.placed.includes(id) ? (
-                    <span key={id} aria-hidden />
-                  ) : (
-                    item(id)
-                  ),
-                )}
-              </div>
+              <div className="floor" />
+              {!remaining.length ? (
+                <button
+                  id="pouch"
+                  aria-label={
+                    s.finished ? "Повторить сюрприз" : "Открыть мешочек"
+                  }
+                  style={{
+                    visibility: active === "pouch" ? "hidden" : "visible",
+                  }}
+                  onClick={(e) => open("pouch", e.currentTarget)}
+                >
+                  <img src={pouch} alt="" />
+                </button>
+              ) : (
+                <div className="fan">
+                  {items.map((id) =>
+                    s.placed.includes(id) ? (
+                      <span key={id} aria-hidden />
+                    ) : (
+                      item(id)
+                    ),
+                  )}
+                </div>
+              )}
               <div className="lip" />
             </div>
             <div
@@ -443,7 +468,19 @@ function App() {
           </section>
         )}
       </main>
-      {active ? (
+      {active === "pouch" ? (
+        <Finale
+          step={s.step}
+          origin={source.current}
+          close={back}
+          advance={() => {
+            const step = s.step + 1;
+            sound(step === 4 ? "wax" : "paper");
+            change({ step, finished: step === 4 });
+          }}
+          complete={s.letterSeen && s.readNotes.length === 6}
+        />
+      ) : active ? (
         <div
           className={active === "labubu" ? "viewer still" : "viewer"}
           role="dialog"
@@ -465,6 +502,7 @@ function App() {
       ) : (
         last &&
         last !== "labubu" &&
+        last !== "pouch" &&
         scene === prev.current?.scene && (
           <div className="detail landing" aria-hidden>
             <div className="moving">

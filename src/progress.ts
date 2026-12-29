@@ -17,8 +17,16 @@ export function normalize(raw: any) {
     Array.isArray(xs)
       ? Array.from(new Set<string>(xs.filter((x) => ids.includes(x))))
       : [];
+  const placed = valid(r.placed, items);
+  const unlocked = placed.length === items.length;
   const allowed =
-    scene === "bouquet" ? Object.keys(notes) : scene === "box" ? items : [];
+    scene === "bouquet"
+      ? Object.keys(notes)
+      : scene === "box"
+        ? unlocked
+          ? [...items, "pouch"]
+          : items
+        : [];
   const active: string | null = allowed.includes(r.active) ? r.active : null;
   const number = (n: unknown) =>
     typeof n === "number" && Number.isFinite(n) ? Math.max(0, n) : 0;
@@ -27,7 +35,10 @@ export function normalize(raw: any) {
     scene,
     active,
     readNotes: valid(r.readNotes, Object.keys(notes)),
-    placed: valid(r.placed, items),
+    placed,
+    step: active === "pouch" ? Math.min(4, Math.floor(number(r.step))) : 0,
+    finished:
+      unlocked && (r.finished === true || (active === "pouch" && r.step === 4)),
     sound: r.sound !== false,
     letterSeen: r.letterSeen === true,
     paragraph: letter.find((p) => p.id === r.paragraph)?.id ?? letter[0].id,
@@ -40,6 +51,7 @@ export function normalize(raw: any) {
 export type State = ReturnType<typeof normalize>;
 export function close(s: State): State {
   if (!s.active) return s;
+  if (s.active === "pouch") return { ...s, active: null, step: 0 };
   const list = s.scene === "box" ? "placed" : "readNotes";
   return { ...s, active: null, [list]: [...new Set([...s[list], s.active])] };
 }

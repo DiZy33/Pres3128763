@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 290">
+<defs>
+<linearGradient id="silk" x2="1" y2=".24">
+<stop stop-color="#71432b"/><stop offset=".14" stop-color="#e7b373"/><stop offset=".26" stop-color="#ffedbd"/><stop offset=".43" stop-color="#c88c50"/><stop offset=".56" stop-color="#fff3cd"/><stop offset=".75" stop-color="#edc58b"/><stop offset=".94" stop-color="#a56a45"/><stop offset="1" stop-color="#603023"/></linearGradient>
+<radialGradient id="shade" cx=".46" cy=".35" r=".67"><stop stop-color="#fff4cc" stop-opacity=".58"/><stop offset=".68" stop-color="#f8d7a1" stop-opacity=".2"/><stop offset="1" stop-color="#542211" stop-opacity=".85"/></radialGradient>
+<path id="s" d="M92 80Q87 67 55 42Q52 32 77 30Q77 12 104 22Q120 0 149 20Q180 8 182 30Q222 27 195 51L167 81C178 107 224 129 228 198Q241 227 224 244Q234 279 194 268Q124 290 60 265Q19 279 34 245C9 216 42 150 56 135Q77 108 92 80"/>
+<filter id="grain"><feTurbulence baseFrequency=".69" numOctaves="3" stitchTiles="stitch"/></filter>
+<clipPath id="cut"><use href="#s"/></clipPath>
+</defs>
+<use href="#s" fill="url(#silk)"/>
+<path fill="#81421e" opacity=".53" d="M107 80Q75 141 72 197Q69 155 94 93L78 111L99 80L77 30Z M130 76L104 21Q118 37 130 76L150 20L140 79L154 170L129 93L105 173Z M159 75L182 30L168 73Q198 137 192 172Z M35 244L96 227L53 250L114 264L52 256Z M222 245L182 202L212 241L169 234Z"/>
+<use href="#s" fill="url(#shade)"/>
+<g clip-path="url(#cut)" opacity=".18"><rect width="260" height="290" filter="url(#grain)"/></g>
+<style>#open{display:none} #open:target{display:inline} #open:target + g{display:none}</style>
+<g id="open"><ellipse cx="130" cy="38" rx="66" ry="23" fill="#441724" stroke="#f8d59b" stroke-width="8"/><ellipse cx="130" cy="44" rx="52" ry="13" fill="#290f17"/><path d="M92 74Q143 151 210 139T247 221" fill="none" stroke="#8c132c" stroke-width="8"/></g>
+<g fill="none" stroke="#741127" stroke-width="10" stroke-linecap="round"><path d="M90 76Q129 87 169 75M91 84Q128 94 168 83"/>
+<path id="bow" d="M132 84C41 20 32 127 129 85C233 22 230 132 131 86Q90 106 75 174M131 86Q183 120 166 157"/>
+<use href="#bow" stroke="#da6560" stroke-width="2" transform="translate(-2 -2)"/></g><circle cx="130" cy="85" r="11" fill="#961935"/></svg>

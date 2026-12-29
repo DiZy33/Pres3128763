@@ -49,10 +49,32 @@ try {
     assert.deepEqual(await p.locator("#dyson").boundingBox(), before);
     const total = items.length;
     for (let i = 0; i < total - 1; i++) {
+      assert.equal(await p.locator("#pouch").count(), 0);
       await click(".fan button");
       await click(".dismiss");
     }
     assert.equal(await p.locator(".collection button").count(), total);
+    await click("#pouch");
+    await click(".yes");
+    await p.reload();
+    await check(".yes");
+    assert.equal((await state()).step, 1);
+    await click(".cancel");
+    await click("#pouch");
+    for (let i = 0; i < 4; i++) {
+      assert.equal((await state()).step, i);
+      await click(".yes");
+    }
+    await check(".dancer");
+    await click(".replay");
+    await check(".burst:not(.waiting) .dancer");
+    assert.ok(await p.locator(".dancer").evaluate((el) => el.naturalWidth > 0));
+    assert.equal((await state()).finished, true);
+    await click(".finish");
+    assert.equal((await state()).placed.length, total);
+    await click("#pouch");
+    await check(".dancer");
+    await p.keyboard.press("Escape");
     await click(".back");
     await click(".gift.bouquet");
     await click("#R2");
