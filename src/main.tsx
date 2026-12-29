@@ -4,7 +4,14 @@ import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { items, keeps, notes, photos, strip } from "./content/card";
 import { Art, Detail, Envelope, Photo, Reading } from "./objects";
-import { load, save, close, type State, type Scene } from "./progress";
+import {
+  normalize,
+  load,
+  save,
+  close,
+  type State,
+  type Scene,
+} from "./progress";
 import { hush, rustle } from "./audio";
 import { fly, reduced, reveal } from "./motion";
 import "@fontsource/great-vibes/400.css";
@@ -291,6 +298,21 @@ function App() {
   );
   const controls = (
     <>
+      {scene === "gifts" && !opening && (
+        <button
+          className="restart back control"
+          onClick={() => {
+            hush();
+            source.current = null;
+            change({ ...normalize(null), sound: live.current.sound });
+          }}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 4v6h6M3 10a9 9 0 1 1 1 7" />
+          </svg>
+          Начать сначала
+        </button>
+      )}
       {depth(s) > 0 && (
         <button className="back control" onClick={() => go("gifts")}>
           <svg viewBox="0 0 24 24">

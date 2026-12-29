@@ -108,6 +108,20 @@ try {
     await check(".gifts");
     assert.equal(await p.locator("label span").count(), 3);
     assert.equal((await state()).sound, false);
+    await click(".restart");
+    await check(".start");
+    await p.reload();
+    await check(".start");
+    const fresh = await state();
+    assert.equal(fresh.scene, "intro");
+    assert.equal(fresh.sound, false);
+    assert.deepEqual(fresh.placed, []);
+    assert.deepEqual(fresh.readNotes, []);
+    assert.equal(fresh.finished, false);
+    assert.equal(fresh.letterSeen, false);
+    await click(".start");
+    await check(".restart");
+    assert.equal(await p.locator("label span").count(), 0);
     console.log(width, "passed", top, next);
     await p.close();
   }
