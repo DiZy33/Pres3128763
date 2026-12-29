@@ -6,13 +6,13 @@ test("restore only valid objects", () => {
   const s = normalize({
     version: 1,
     scene: "box",
-    active: "p01",
-    placed: ["p02", "old", "p02"],
+    active: "p07",
+    placed: ["p08", "old", "p01", "seal", "p08"],
     sound: false,
   });
-  assert.equal(s.active, "p01");
+  assert.equal(s.active, "p07");
   assert.equal(s.sound, false);
-  assert.deepEqual(close(close(s)).placed, ["p02", "p01"]);
+  assert.deepEqual(close(close(s)).placed, ["p08", "p07"]);
   assert.equal(normalize({ ...s, scene: "bouquet" }).active, null);
 });
 test("unfold once", () => {

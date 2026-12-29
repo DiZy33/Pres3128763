@@ -34,14 +34,19 @@ try {
     await click(".sound");
     await click(".start");
     await click(".gift.box");
-    await click(".pages");
-    await click("#p03");
+    await check(".fan");
+    assert.equal(await p.locator(".fan button").count(), items.length);
+    for (const id of items) await p.locator("#" + id).click({ trial: true });
+    await p.mouse.move(0, 0);
+    const before = await p.locator("#dyson").boundingBox();
+    await click("#p07");
     await p.reload();
-    await check(".viewer .wide");
+    await check(".viewer .tall");
     await click(".dismiss");
-    await click("#p03");
+    await click("#p07");
     await p.keyboard.press("Escape");
-    assert.deepEqual((await state()).placed, ["p03"]);
+    assert.deepEqual((await state()).placed, ["p07"]);
+    assert.deepEqual(await p.locator("#dyson").boundingBox(), before);
     const total = items.length;
     for (let i = 0; i < total - 1; i++) {
       await click(".fan button");

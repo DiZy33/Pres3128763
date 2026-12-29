@@ -34,7 +34,6 @@ export function normalize(raw: any) {
     fraction: Math.min(1, number(r.fraction)),
     strip: number(r.strip),
     collection: number(r.collection),
-    page: Math.floor(number(r.page)) % Math.ceil(items.length / 6),
     opened: r.opened === true,
   };
 }

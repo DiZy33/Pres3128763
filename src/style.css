@@ -670,8 +670,11 @@ p:last-child {
   align-items: center;
 }
 .fan {
-  inset: 6% 8%;
-  gap: 5%;
+  inset: 4.5%;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  column-gap: 3%;
+
   transform: translateZ(12px);
 }
 .fan button,
@@ -682,13 +685,33 @@ p:last-child {
     scale 0.3s,
     rotate 0.3s;
 }
-.fan button:nth-child(even),
 .collection button:nth-child(even) {
   rotate: 8deg;
 }
-.fan button:nth-child(3n),
 .collection button:nth-child(3n) {
   rotate: 3deg;
+}
+.fan button {
+  min-width: 0;
+  height: 92%;
+  rotate: -4deg;
+}
+.fan button:nth-child(even) {
+  rotate: 7deg;
+}
+.fan button:nth-child(3n) {
+  rotate: 2deg;
+}
+.fan button > img {
+  height: 100%;
+  object-fit: contain;
+}
+.fan .print img {
+  aspect-ratio: 4/5;
+}
+.fan #p10 img,
+.fan #p11 img {
+  object-position: center top !important;
 }
 .fan button:hover,
 .collection button:hover {
@@ -709,11 +732,7 @@ p:last-child {
   align-content: safe center;
   scrollbar-width: thin;
 }
-.pages {
-  left: 33%;
-  translate: -50%;
-  bottom: 4%;
-}
+
 .viewer {
   z-index: 30;
   background: #210409c9;
@@ -925,11 +944,7 @@ p:last-child {
     left: 54%;
     width: min(72vw, 43vh);
   }
-  .pages {
-    top: 53%;
-    left: 50%;
-    bottom: auto;
-  }
+
   .collection {
     inset: 61% 4% 1%;
     width: auto;
@@ -965,9 +980,7 @@ p:last-child {
   .collage {
     width: 56vh;
   }
-  .pages {
-    bottom: 1%;
-  }
+
   .tag {
     font-size: 19px;
   }

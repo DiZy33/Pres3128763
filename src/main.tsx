@@ -266,12 +266,12 @@ function App() {
     { dependencies: [scene, active, opening], revertOnUpdate: true },
   );
   const remaining = items.filter((id) => !s.placed.includes(id));
-  const pages = Math.ceil(remaining.length / 6);
-  const page = Math.max(0, Math.min(pages - 1, s.page));
   const item = (id: string) => (
     <button
       id={id}
-      style={{ visibility: id === active ? "hidden" : "visible" }}
+      style={{
+        visibility: id === active ? "hidden" : "visible",
+      }}
       key={id}
       aria-label={photos[id] || keeps[id].title}
       onClick={(e) => open(id, e.currentTarget)}
@@ -417,25 +417,18 @@ function App() {
               <div className="lid">
                 <Art name="gift" />
               </div>
-              <div className="floor">
-                <span>♡</span>
-              </div>
+              <div className="floor">{!remaining.length && <span>♡</span>}</div>
               <div className="fan">
-                {remaining.slice(page * 6, page * 6 + 6).map(item)}
+                {items.map((id) =>
+                  s.placed.includes(id) ? (
+                    <span key={id} aria-hidden />
+                  ) : (
+                    item(id)
+                  ),
+                )}
               </div>
               <div className="lip" />
             </div>
-            {pages > 1 && (
-              <button
-                className="pages control"
-                onClick={() => {
-                  record({ page: (page + 1) % pages });
-                  set(live.current);
-                }}
-              >
-                Ещё · {page + 1} / {pages} →
-              </button>
-            )}
             <div
               className="collection"
               ref={(el) => {

@@ -9,7 +9,18 @@ test("catalog and metadata", async () => {
   assert.equal(new Set(letter.map((p) => p.id)).size, letter.length);
   assert.ok(letter.every((p) => p.text.trim()));
   assert.ok(strip.length >= 4 && strip.every((id) => photos[id]));
-  for (const id of items) {
+  assert.ok(items.every((id) => !strip.includes(id)));
+  assert.equal(items.length, 12);
+  for (const id of [
+    "dyson",
+    "labubu",
+    "turkey",
+    "iphone",
+    "croissant",
+    "rosebud",
+  ])
+    assert.ok(items.includes(id));
+  for (const id of [...strip, ...items]) {
     if (photos[id]) {
       for (const suffix of ["", "-sm"]) {
         const m = await sharp(
